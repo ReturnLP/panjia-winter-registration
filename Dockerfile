@@ -9,9 +9,10 @@ COPY package.json server.mjs ./
 COPY src ./src
 COPY public ./public
 
-RUN mkdir -p /data && chown -R node:node /app /data
+# Render mounts the persistent disk at runtime. Running as root allows the
+# mounted directory to be initialized reliably across platforms.
+RUN mkdir -p /data /var/data
 
-USER node
 EXPOSE 3000
 VOLUME ["/data"]
 
