@@ -8,3 +8,5 @@ coverage/
 .run/
 *.png
 .deploy-secrets
+.wrangler/
+.dev.vars

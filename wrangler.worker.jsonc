@@ -1,0 +1,22 @@
+{
+  "name": "panjia-winter-registration",
+  "main": "worker/index.mjs",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "panjia-registration-db",
+      "database_id": "9b86b903-92ac-4fe1-a578-f5dee6a181fe",
+      "migrations_dir": "worker/migrations"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}

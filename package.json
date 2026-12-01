@@ -10,9 +10,15 @@
   "scripts": {
     "start": "node server.mjs",
     "dev": "node --watch server.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "worker:dev": "wrangler dev --local",
+    "deploy:worker": "wrangler deploy --config wrangler.worker.jsonc",
+    "deploy:pages": "wrangler pages deploy public --project-name panjia-winter-registration --commit-dirty=true"
   },
   "dependencies": {
     "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "wrangler": "^4.169.1"
   }
 }

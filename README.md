@@ -2,6 +2,13 @@
 
 这是一个无需第三方前端框架的在线报名系统。公开页面负责报名，管理员登录后可以查看全部记录、筛选、删除、导出 Excel/JSON、导入旧版备份并打印秩序册。
 
+当前线上入口：
+
+- 报名页面：https://panjia-winter-registration.pages.dev/
+- 管理后台：https://panjia-winter-registration.pages.dev/admin
+
+线上版本运行在 Cloudflare Pages + Workers + D1，不依赖本机保持开机。
+
 ## 已实现功能
 
 - 报名数据写入服务端 SQLite，不再依赖某个浏览器里的 `localStorage`
@@ -34,6 +41,29 @@ npm start
 
 ```powershell
 npm test
+```
+
+## Cloudflare 部署
+
+线上结构：
+
+- Cloudflare Pages 提供固定 `pages.dev` 访问地址和静态页面
+- Pages Function 将 `/api/*` 转发至 Worker
+- Worker 处理报名、管理员登录、导出和秩序册数据接口
+- Cloudflare D1 保存报名数据和管理员会话
+
+部署命令：
+
+```powershell
+npm run deploy:worker
+npm run deploy:pages
+```
+
+首次部署前需要通过 `npx wrangler login` 登录，并对 D1 执行迁移：
+
+```powershell
+npx wrangler d1 migrations apply panjia-registration-db --remote
+npx wrangler secret put ADMIN_PASSWORD
 ```
 
 ## Docker 部署
