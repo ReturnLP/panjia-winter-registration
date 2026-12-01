@@ -1,0 +1,15 @@
+{
+  "name": "panjia-winter-games-registration",
+  "version": "1.0.0",
+  "private": true,
+  "description": "2026 Panjia Primary School winter games online registration system",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs",
+    "test": "node --test"
+  }
+}

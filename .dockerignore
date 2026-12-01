@@ -1,0 +1,9 @@
+.env
+.git
+.gitignore
+.tools
+.run
+data
+test
+*.png
+npm-debug.log

@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: panjia-winter-registration
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    envVars:
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: DB_PATH
+        value: /var/data/registrations.db
+    disk:
+      name: registration-data
+      mountPath: /var/data
+      sizeGB: 1

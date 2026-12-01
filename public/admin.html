@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>报名管理后台 · 潘家小学</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="admin-body">
+  <section id="login-view" class="login-shell" hidden>
+    <div class="login-panel">
+      <div class="login-brand">
+        <div class="brand-mark" aria-hidden="true">潘</div>
+        <div>
+          <p class="section-index">ADMIN CONSOLE</p>
+          <h1>比赛报名管理后台</h1>
+        </div>
+      </div>
+      <p class="login-lead">请输入管理员密码，查看、筛选和导出全部在线报名记录。</p>
+      <form id="login-form">
+        <div class="field">
+          <label for="admin-password">管理员密码</label>
+          <input id="admin-password" type="password" autocomplete="current-password" placeholder="请输入密码" required>
+        </div>
+        <div id="login-message" class="notice notice-error" role="status" hidden></div>
+        <button class="button button-primary button-wide" id="login-button" type="submit">进入管理后台</button>
+      </form>
+      <a class="back-link" href="/">返回报名页面</a>
+    </div>
+  </section>
+
+  <div id="dashboard-view" hidden>
+    <header class="admin-header">
+      <div class="admin-header-inner">
+        <div class="admin-brand">
+          <div class="brand-mark small" aria-hidden="true">潘</div>
+          <div>
+            <p class="brand-kicker">2026 WINTER GAMES</p>
+            <h1>报名管理后台</h1>
+          </div>
+        </div>
+        <div class="admin-header-actions">
+          <a id="public-link" class="text-link" href="/" target="_blank" rel="noreferrer">打开报名页</a>
+          <button id="logout-button" class="button button-ghost-light" type="button">退出登录</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="admin-layout">
+      <aside class="admin-sidebar">
+        <p class="sidebar-label">管理菜单</p>
+        <nav class="admin-nav" aria-label="后台菜单">
+          <button type="button" class="admin-nav-item active" data-view="roster">
+            <span>报名名单</span><span class="nav-count" id="nav-count">0</span>
+          </button>
+          <button type="button" class="admin-nav-item" data-view="book">
+            <span>秩序册</span><span class="nav-arrow">→</span>
+          </button>
+          <button type="button" class="admin-nav-item" data-view="data">
+            <span>数据管理</span><span class="nav-arrow">→</span>
+          </button>
+        </nav>
+        <div class="sidebar-status">
+          <span class="status-dot"></span>
+          <div>
+            <strong>在线数据库</strong>
+            <span id="sync-time">等待同步</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="admin-main">
+        <div id="dashboard-message" class="notice" role="status" hidden></div>
+
+        <section id="admin-view-roster" class="admin-view">
+          <div class="admin-page-heading">
+            <div>
+              <p class="section-index">01 / REGISTRATIONS</p>
+              <h2>报名名单</h2>
+              <p>所有设备提交的报名会实时汇总到这里。</p>
+            </div>
+            <button id="refresh-button" class="button button-secondary" type="button">刷新数据</button>
+          </div>
+
+          <div id="stats-box" class="stats-grid"></div>
+
+          <section class="tool-panel">
+            <div class="filter-bar">
+              <div class="field compact-field">
+                <label for="filter-project">比赛项目</label>
+                <select id="filter-project"><option value="">全部项目</option></select>
+              </div>
+              <div class="field compact-field">
+                <label for="filter-grade">年级</label>
+                <select id="filter-grade"><option value="">全部年级</option></select>
+              </div>
+              <div class="field search-field">
+                <label for="search-input">搜索</label>
+                <input id="search-input" type="search" placeholder="姓名或班级">
+              </div>
+              <div class="filter-actions">
+                <button id="reset-filter-button" class="button button-secondary" type="button">重置筛选</button>
+                <a class="button button-primary" href="/api/admin/export.csv">导出 Excel</a>
+              </div>
+            </div>
+            <div id="roster-table" class="table-wrap"></div>
+          </section>
+        </section>
+
+        <section id="admin-view-book" class="admin-view" hidden>
+          <div class="admin-page-heading book-heading">
+            <div>
+              <p class="section-index">02 / PROGRAM</p>
+              <h2>比赛秩序册</h2>
+              <p>根据当前报名数据自动编排号码和名册。</p>
+            </div>
+            <div class="button-row">
+              <button id="refresh-book-button" class="button button-secondary" type="button">重新随机编排</button>
+              <button id="print-button" class="button button-primary" type="button">打印 / 保存 PDF</button>
+            </div>
+          </div>
+          <div id="book-content" class="book"></div>
+        </section>
+
+        <section id="admin-view-data" class="admin-view" hidden>
+          <div class="admin-page-heading">
+            <div>
+              <p class="section-index">03 / DATA</p>
+              <h2>数据管理</h2>
+              <p>定期导出备份，或将旧版浏览器中的 JSON 数据迁移到在线数据库。</p>
+            </div>
+          </div>
+
+          <section class="tool-panel data-panel">
+            <div class="data-block">
+              <div>
+                <h3>导出与备份</h3>
+                <p>Excel 文件适合用表格查看；JSON 文件用于完整备份和恢复。</p>
+              </div>
+              <div class="button-row">
+                <a class="button button-primary" href="/api/admin/export.csv">导出 Excel</a>
+                <a class="button button-secondary" href="/api/admin/export.json">导出 JSON 备份</a>
+              </div>
+            </div>
+
+            <div class="data-block">
+              <div>
+                <h3>导入旧版备份</h3>
+                <p>导入会覆盖当前全部报名数据，建议先导出在线数据作为备份。</p>
+              </div>
+              <div class="button-row">
+                <button id="import-button" class="button button-secondary" type="button">选择 JSON 文件</button>
+                <input id="import-file" type="file" accept=".json,application/json" hidden>
+              </div>
+            </div>
+
+            <div class="data-block danger-block">
+              <div>
+                <h3>清空报名数据</h3>
+                <p>删除后无法恢复，只在确认比赛数据不再需要时使用。</p>
+              </div>
+              <div class="button-row">
+                <button id="clear-button" class="button button-danger" type="button">清空全部数据</button>
+              </div>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script type="module" src="/admin.js"></script>
+</body>
+</html>

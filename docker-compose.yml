@@ -1,0 +1,11 @@
+services:
+  registration:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?Please set ADMIN_PASSWORD in .env}"
+      DB_PATH: "/data/registrations.db"
+    volumes:
+      - "./data:/data"

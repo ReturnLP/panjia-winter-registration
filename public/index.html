@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="2026年潘家小学冬季跳绳、中长跑比赛在线报名">
+  <title>2026年潘家小学冬季比赛报名</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-mark" aria-hidden="true">潘</div>
+      <div class="brand-copy">
+        <div class="brand-kicker">武进区潘家小学</div>
+        <h1>2026年冬季跳绳、中长跑比赛</h1>
+      </div>
+      <a class="header-admin-link" href="/admin">管理后台</a>
+    </div>
+  </header>
+
+  <main class="public-main">
+    <section class="page-heading" aria-labelledby="registration-title">
+      <div>
+        <p class="eyebrow">ONLINE REGISTRATION / 2026</p>
+        <h2 id="registration-title">冬季比赛报名登记</h2>
+        <p class="lead">请按竞赛规程填写学生信息。所有报名将统一保存到学校后台，提交后无需再发送给老师。</p>
+      </div>
+      <div class="schedule-card">
+        <span class="schedule-label">比赛时间</span>
+        <strong>2026年12月下旬</strong>
+        <span>具体日期另行通知</span>
+      </div>
+    </section>
+
+    <div class="registration-layout">
+      <section class="form-panel" aria-labelledby="form-title">
+        <div class="panel-heading">
+          <div>
+            <p class="section-index">01 / 报名信息</p>
+            <h2 id="form-title">选手报名登记表</h2>
+          </div>
+          <span class="required-note"><i>*</i> 为必填项</span>
+        </div>
+
+        <div id="form-message" class="notice" role="status" hidden></div>
+
+        <form id="signup-form" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="f-project">比赛项目 <i>*</i></label>
+              <select id="f-project" name="project" required></select>
+            </div>
+            <div class="field">
+              <label for="f-grade">年级 <i>*</i></label>
+              <select id="f-grade" name="grade" required></select>
+            </div>
+            <div class="field">
+              <label for="f-class">班级（班号）<i>*</i></label>
+              <select id="f-class" name="classNo" required></select>
+            </div>
+            <div class="field">
+              <label for="f-name">学生姓名 <i>*</i></label>
+              <input id="f-name" name="name" type="text" maxlength="30" autocomplete="name" placeholder="请输入学生姓名" required>
+            </div>
+            <div class="field" id="box-gender">
+              <label for="f-gender">性别 <i>*</i></label>
+              <select id="f-gender" name="gender">
+                <option value="">请选择</option>
+                <option value="男">男</option>
+                <option value="女">女</option>
+              </select>
+            </div>
+            <div class="field" id="box-role" hidden>
+              <label for="f-role">场上角色 <i>*</i></label>
+              <select id="f-role" name="role"></select>
+            </div>
+            <div class="field" id="box-pair" hidden>
+              <label for="f-pair">双人组别</label>
+              <select id="f-pair" name="pairNo"></select>
+            </div>
+          </div>
+
+          <div class="quota-strip" id="quota-strip" aria-live="polite">
+            <span class="quota-dot"></span>
+            <span id="quota-hint">正在读取本班报名情况...</span>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="button button-primary" id="submit-button">提交报名</button>
+            <button type="reset" class="button button-secondary">清空重填</button>
+          </div>
+        </form>
+      </section>
+
+      <aside class="rules-panel" aria-labelledby="rules-title">
+        <div class="panel-heading compact">
+          <div>
+            <p class="section-index">02 / 竞赛项目</p>
+            <h2 id="rules-title">规程摘要</h2>
+          </div>
+        </div>
+        <div id="project-rules" class="project-rules"></div>
+      </aside>
+    </div>
+
+    <footer class="page-footer">
+      <span>武进区潘家小学 · 2026年冬季比赛报名系统</span>
+      <span>报名数据仅用于本次校内比赛编排</span>
+    </footer>
+  </main>
+
+  <script type="module" src="/public.js"></script>
+</body>
+</html>
