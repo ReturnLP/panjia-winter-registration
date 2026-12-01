@@ -14,7 +14,7 @@ import {
   getPublicCatalog
 } from './catalog.mjs';
 import {
-  RegistrationDatabase,
+  createDatabase,
   ValidationError
 } from './database.mjs';
 
@@ -221,8 +221,9 @@ function formatCsv(entries) {
   return `\uFEFF${lines.join('\r\n')}`;
 }
 
-export function createRegistrationServer({
+export async function createRegistrationServer({
   dbPath,
+  databaseUrl,
   adminPassword,
   publicDir = DEFAULT_PUBLIC_DIR,
   logger = console
@@ -231,17 +232,20 @@ export function createRegistrationServer({
     throw new Error('ADMIN_PASSWORD must contain at least 8 characters');
   }
 
-  const database = new RegistrationDatabase(dbPath);
+  const database = await createDatabase({
+    dbPath,
+    connectionString: databaseUrl
+  });
   const registrationLimiter = createRateLimiter({ limit: 300, windowMs: 10 * 60 * 1000 });
   const loginLimiter = createRateLimiter({ limit: 10, windowMs: 10 * 60 * 1000 });
 
-  function isAuthenticated(request) {
+  async function isAuthenticated(request) {
     const token = adminTokenFromRequest(request);
-    return Boolean(token) && database.hasSession(sessionHash(token));
+    return Boolean(token) && await database.hasSession(sessionHash(token));
   }
 
-  function requireAdmin(request, response) {
-    if (!isAuthenticated(request)) {
+  async function requireAdmin(request, response) {
+    if (!await isAuthenticated(request)) {
       sendJson(response, 401, { error: '请先登录管理后台', code: 'UNAUTHORIZED' });
       return false;
     }
@@ -301,7 +305,7 @@ export function createRegistrationServer({
           throw new ValidationError('查询参数不正确');
         }
         sendJson(response, 200, {
-          summary: database.quotaSummary(project, grade, classNo)
+          summary: await database.quotaSummary(project, grade, classNo)
         });
         return;
       }
@@ -312,7 +316,7 @@ export function createRegistrationServer({
           throw new ValidationError('提交过于频繁，请稍后再试', 'RATE_LIMITED', 429);
         }
         const body = await readJsonBody(request);
-        const result = database.createRegistration(body);
+        const result = await database.createRegistration(body);
         sendJson(response, 201, {
           ok: true,
           message: '报名成功',
@@ -327,7 +331,7 @@ export function createRegistrationServer({
       }
 
       if (pathname === '/api/admin/session' && request.method === 'GET') {
-        sendJson(response, 200, { authenticated: isAuthenticated(request) });
+        sendJson(response, 200, { authenticated: await isAuthenticated(request) });
         return;
       }
 
@@ -341,7 +345,7 @@ export function createRegistrationServer({
           throw new ValidationError('管理员密码不正确', 'INVALID_CREDENTIALS', 401);
         }
         const token = randomBytes(32).toString('base64url');
-        database.createSession(sessionHash(token), Date.now() + SESSION_DURATION_MS);
+        await database.createSession(sessionHash(token), Date.now() + SESSION_DURATION_MS);
         setSessionCookie(request, response, token);
         sendJson(response, 200, { ok: true });
         return;
@@ -350,18 +354,18 @@ export function createRegistrationServer({
       if (pathname === '/api/admin/logout' && request.method === 'POST') {
         checkSameOrigin(request);
         const token = adminTokenFromRequest(request);
-        if (token) database.deleteSession(sessionHash(token));
+        if (token) await database.deleteSession(sessionHash(token));
         clearSessionCookie(response);
         sendJson(response, 200, { ok: true });
         return;
       }
 
-      if (pathname.startsWith('/api/admin/') && !requireAdmin(request, response)) {
+      if (pathname.startsWith('/api/admin/') && !(await requireAdmin(request, response))) {
         return;
       }
 
       if (pathname === '/api/admin/registrations' && request.method === 'GET') {
-        sendJson(response, 200, { entries: database.listRegistrations() });
+        sendJson(response, 200, { entries: await database.listRegistrations() });
         return;
       }
 
@@ -371,7 +375,7 @@ export function createRegistrationServer({
         if (body.confirmation !== 'CLEAR_ALL') {
           throw new ValidationError('清空确认信息不正确');
         }
-        const deleted = database.clearRegistrations();
+        const deleted = await database.clearRegistrations();
         sendJson(response, 200, { ok: true, deleted });
         return;
       }
@@ -379,7 +383,7 @@ export function createRegistrationServer({
       const deleteMatch = pathname.match(/^\/api\/admin\/registrations\/([a-zA-Z0-9-]+)$/);
       if (deleteMatch && request.method === 'DELETE') {
         checkSameOrigin(request);
-        const deleted = database.deleteRegistration(deleteMatch[1]);
+        const deleted = await database.deleteRegistration(deleteMatch[1]);
         if (!deleted) {
           sendJson(response, 404, { error: '报名记录不存在', code: 'NOT_FOUND' });
           return;
@@ -389,7 +393,7 @@ export function createRegistrationServer({
       }
 
       if (pathname === '/api/admin/export.json' && request.method === 'GET') {
-        const entries = database.listRegistrations();
+        const entries = await database.listRegistrations();
         const date = new Date().toISOString().slice(0, 10);
         const body = JSON.stringify(entries, null, 2);
         response.writeHead(200, {
@@ -403,7 +407,7 @@ export function createRegistrationServer({
       }
 
       if (pathname === '/api/admin/export.csv' && request.method === 'GET') {
-        const entries = database.listRegistrations();
+        const entries = await database.listRegistrations();
         const date = new Date().toISOString().slice(0, 10);
         const body = formatCsv(entries);
         response.writeHead(200, {
@@ -420,7 +424,7 @@ export function createRegistrationServer({
         checkSameOrigin(request);
         const body = await readJsonBody(request);
         const entries = Array.isArray(body) ? body : body.entries;
-        const imported = database.importRegistrations(entries, body.replace !== false);
+        const imported = await database.importRegistrations(entries, body.replace !== false);
         sendJson(response, 200, { ok: true, imported });
         return;
       }
@@ -457,6 +461,8 @@ export function createRegistrationServer({
     }
   });
 
-  server.on('close', () => database.close());
+  server.on('close', () => {
+    Promise.resolve(database.close()).catch((error) => logger.error(error));
+  });
   return server;
 }

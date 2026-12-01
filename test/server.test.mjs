@@ -7,7 +7,7 @@ import { createRegistrationServer } from '../src/app.mjs';
 
 test('public registration is stored and visible only after admin login', async (context) => {
   const directory = await mkdtemp(join(tmpdir(), 'panjia-registration-'));
-  const server = createRegistrationServer({
+  const server = await createRegistrationServer({
     dbPath: join(directory, 'test.db'),
     adminPassword: 'correct-horse-battery-staple'
   });

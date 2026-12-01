@@ -5,7 +5,10 @@ ENV NODE_ENV=production
 ENV PORT=3000
 ENV DB_PATH=/data/registrations.db
 
-COPY package.json server.mjs ./
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+
+COPY server.mjs ./
 COPY src ./src
 COPY public ./public
 

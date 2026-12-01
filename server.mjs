@@ -34,13 +34,14 @@ if (!adminPassword || adminPassword.length < 8) {
 const port = Number(process.env.PORT || 3000);
 const host = process.env.HOST || '0.0.0.0';
 const dbPath = resolve(process.env.DB_PATH || './data/registrations.db');
+const databaseUrl = process.env.DATABASE_URL;
 
-const server = createRegistrationServer({ dbPath, adminPassword });
+const server = await createRegistrationServer({ dbPath, databaseUrl, adminPassword });
 
 server.listen(port, host, () => {
   console.log(`报名页面：http://localhost:${port}`);
   console.log(`管理后台：http://localhost:${port}/admin`);
-  console.log(`数据库：${dbPath}`);
+  console.log(`数据库：${databaseUrl ? 'PostgreSQL' : dbPath}`);
 });
 
 function shutdown(signal) {
